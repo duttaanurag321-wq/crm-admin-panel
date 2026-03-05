@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CredNest Admin Panel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#0A0A0F;--bg2:#111118;--bg3:#16161F;--bg4:#1C1C28;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --blue:#3B82F6;--blue-d:#1D4ED8;--blue-l:rgba(59,130,246,.15);
+  --green:#10B981;--green-l:rgba(16,185,129,.15);
+  --red:#EF4444;--red-l:rgba(239,68,68,.15);
+  --orange:#F59E0B;--orange-l:rgba(245,158,11,.15);
+  --purple:#8B5CF6;--purple-l:rgba(139,92,246,.15);
+  --text:#F8F8FC;--text2:#A0A0B8;--text3:#606078;
+  --r:10px;--r2:14px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+a{text-decoration:none;color:inherit;}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.main{flex:1;overflow-y:auto;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.logo{padding:24px 20px 20px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);}
+.logo-ico{width:36px;height:36px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-txt{font-size:17px;font-weight:700;letter-spacing:-.4px;}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;font-weight:400;}
+.nav-section{padding:16px 12px 8px;}
+.nav-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:600;padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .15s;color:var(--text2);font-size:14px;font-weight:500;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--blue-l);color:var(--blue);}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.admin-chip{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:10px;}
+.admin-av{width:34px;height:34px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.admin-info{min-width:0;flex:1;}
+.admin-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.admin-role{font-size:11px;color:var(--text3);}
+
+/* ── PAGE HEADER ── */
+.page-header{padding:28px 32px 0;}
+.page-title{font-size:26px;font-weight:700;letter-spacing:-.5px;}
+.page-sub{font-size:14px;color:var(--text2);margin-top:4px;}
+.page-body{padding:24px 32px;}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:18px 20px;}
+.stat-val{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1;}
+.stat-lbl{font-size:12px;color:var(--text3);margin-top:5px;font-weight:500;}
+.stat-card.blue .stat-val{color:var(--blue);}
+.stat-card.green .stat-val{color:var(--green);}
+.stat-card.orange .stat-val{color:var(--orange);}
+.stat-card.purple .stat-val{color:var(--purple);}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;}
+.card-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:15px;font-weight:600;letter-spacing:-.2px;}
+.card-body{padding:20px;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--bg3);}
+.tbl .actions{display:flex;gap:6px;}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;}
+.badge-blue{background:var(--blue-l);color:var(--blue);}
+.badge-green{background:var(--green-l);color:var(--green);}
+.badge-red{background:var(--red-l);color:var(--red);}
+.badge-orange{background:var(--orange-l);color:var(--orange);}
+.badge-purple{background:var(--purple-l);color:var(--purple);}
+.badge-gray{background:rgba(255,255,255,.06);color:var(--text2);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .15s;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#2563EB;}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--bg4);color:var(--text);}
+.btn-danger{background:var(--red-l);color:var(--red);}
+.btn-danger:hover{background:rgba(239,68,68,.25);}
+.btn-success{background:var(--green-l);color:var(--green);}
+.btn-success:hover{background:rgba(16,185,129,.25);}
+.btn-icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;}
+.btn svg{width:15px;height:15px;}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;animation:mfade .2s ease;}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:mslide .25s cubic-bezier(.34,1.56,.64,1);}
+.modal::-webkit-scrollbar{display:none}
+@keyframes mslide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1;}
+.modal-title{font-size:17px;font-weight:700;letter-spacing:-.3px;}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(--bg3);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:18px;transition:all .15s;}
+.modal-close:hover{background:var(--bg4);color:var(--text);}
+.modal-body{padding:24px;}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg2);}
+
+/* ── FORM ── */
+.form-row{margin-bottom:18px;}
+.form-row:last-child{margin-bottom:0;}
+.form-label{display:block;font-size:12px;color:var(--text2);font-weight:600;margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:11px 14px;font-size:14px;font-family:var(--font);color:var(--text);outline:none;transition:border .15s;}
+.form-input:focus{border-color:var(--blue);}
+.form-input::placeholder{color:var(--text3);}
+.form-input.mono{font-family:var(--mono);font-size:13px;}
+select.form-input{-webkit-appearance:none;cursor:pointer;}
+.form-hint{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.6;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* ── COLOR PICKER ── */
+.color-grid{display:flex;gap:8px;flex-wrap:wrap;}
+.color-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.color-dot.sel{border-color:#fff;transform:scale(1.15);}
+.color-dot svg{display:none;}
+.color-dot.sel svg{display:block;}
+
+/* ── USER CARD ── */
+.user-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.user-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;transition:border .15s;}
+.user-card:hover{border-color:var(--border2);}
+.user-card-top{display:flex;align-items:center;gap:13px;margin-bottom:14px;}
+.uav{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;}
+.uname{font-size:16px;font-weight:700;letter-spacing:-.2px;}
+.urole{font-size:12px;color:var(--text3);margin-top:2px;}
+.user-card-info{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.uinfo-row{display:flex;align-items:center;gap:8px;font-size:13px;}
+.uinfo-lbl{color:var(--text3);min-width:60px;font-size:12px;}
+.uinfo-val{color:var(--text2);font-family:var(--mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+.user-card-actions{display:flex;gap:8px;}
+
+/* ── SHEET PANEL ── */
+.sheet-status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:500;}
+.sheet-status.connected{background:var(--green-l);color:var(--green);}
+.sheet-status.disconnected{background:rgba(255,255,255,.05);color:var(--text3);}
+.sheet-status .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ── SYNC STATUS ── */
+.sync-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.sync-chip.live{background:var(--green-l);color:var(--green);}
+.sync-chip.pending{background:var(--orange-l);color:var(--orange);}
+.sync-chip.error{background:var(--red-l);color:var(--red);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 1.5s ease infinite;}
+
+/* ── TABS ── */
+.page-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:10px;padding:3px;width:fit-content;margin-bottom:24px;}
+.ptab{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:none;font-family:var(--font);transition:all .15s;}
+.ptab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+
+/* ── CONSOLE / LOG ── */
+.log-wrap{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12px;max-height:200px;overflow-y:auto;}
+.log-line{padding:2px 0;color:var(--text3);line-height:1.6;}
+.log-line.ok{color:var(--green);}
+.log-line.err{color:var(--red);}
+.log-line.info{color:var(--blue);}
+.log-line span{color:var(--text3);margin-right:8px;}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3);}
+.empty-state .ico{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:14px;margin-top:4px;}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--bg4);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;animation:tIn .25s ease;min-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+@keyframes tIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.ok{border-left:3px solid var(--green);}
+.toast.err{border-left:3px solid var(--red);}
+.toast.info{border-left:3px solid var(--blue);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:200px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:680px){
+  .sidebar{display:none;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .page-header,.page-body{padding-left:16px;padding-right:16px;}
+}
+
+/* ── MISC ── */
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mono{font-family:var(--mono);}
+.text-muted{color:var(--text3);}
+.flex{display:flex;align-items:center;}
+.gap-2{gap:8px;}
+.gap-3{gap:12px;}
+.ml-auto{margin-left:auto;}
+.w-full{width:100%;}
+.mb-4{margin-bottom:16px;}
+.mb-6{margin-bottom:24px;}
+.spin{animation:spinA .7s linear infinite;display:inline-block;}
+@keyframes spinA{to{transform:rotate(360deg)}}
+.tag{display:inline-block;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:11px;font-family:var(--mono);color:var(--text2);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="logo-txt">CredNest</div>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-lbl">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-lbl">Management</div>
+      <button class="nav-item" onclick="showPage('users')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Users
+        <span class="nav-badge" id="nb-users">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('sheets')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Google Sheets
+        <span class="nav-badge" id="nb-sheets" style="background:var(--green)">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('config')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12H0M22 12h2"/></svg>
+        App Config
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-lbl">System</div>
+      <button class="nav-item" onclick="showPage('sync')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+        Sync & Logs
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="admin-chip">
+        <div class="admin-av">A</div>
+        <div class="admin-info">
+          <div class="admin-name">Admin</div>
+          <div class="admin-role">Super Admin</div>
+        </div>
+        <button class="btn btn-ghost btn-icon" onclick="if(confirm('Sign out?'))lockAdmin()" title="Sign out" style="width:28px;height:28px;margin-left:auto;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content"></main>
+</div>
+
+<!-- MODALS -->
+<!-- Add/Edit User -->
+<div class="modal-bg" id="modal-user">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="mu-title">Add User</div>
+      <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="mu-name" placeholder="e.g. Ravi Kumar">
+        </div>
+        <div class="form-row">
+          <label class="form-label">User ID</label>
+          <input class="form-input mono" id="mu-id" placeholder="e.g. ravi01" autocapitalize="none">
+          <div class="form-hint">Used to log in. Lowercase, no spaces.</div>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="mu-pass" placeholder="Set a password" type="text">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Role</label>
+          <select class="form-input" id="mu-role">
+            <option value="partner">Partner</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Avatar Color</label>
+        <div class="color-grid" id="color-grid"></div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Google Sheet URL</label>
+        <input class="form-input mono" id="mu-sheet" placeholder="https://script.google.com/macros/s/…/exec">
+        <div class="form-hint">The Apps Script web app URL for this user's leads sheet. Leave blank to connect later.</div>
+      </div>
+      <div class="form-row" id="mu-sheet-test-row" style="display:none;">
+        <button class="btn btn-ghost w-full" onclick="testUserSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Test Sheet Connection
+        </button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-user')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Save User
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="modal-bg" id="modal-del">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-hdr">
+      <div class="modal-title">Delete User</div>
+      <button class="modal-close" onclick="closeModal('modal-del')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);line-height:1.7;">Are you sure you want to delete <strong id="del-name" style="color:var(--text)"></strong>? Their leads data will remain in their Google Sheet but they won't be able to log in.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-del')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheet detail -->
+<div class="modal-bg" id="modal-sheet">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="ms-title">Sheet Details</div>
+      <button class="modal-close" onclick="closeModal('modal-sheet')">×</button>
+    </div>
+    <div class="modal-body" id="ms-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-sheet')">Close</button>
+      <button class="btn btn-primary" onclick="saveSheetFromModal()">Save & Push Config</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin lock screen -->
+<div class="modal-bg open" id="modal-lock" style="background:rgba(0,0,0,.85);">
+  <div class="modal" style="max-width:400px;">
+    <div style="padding:32px 28px;text-align:center;">
+      <div style="width:64px;height:64px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div style="font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px;">CredNest Admin</div>
+      <div style="font-size:14px;color:var(--text3);margin-bottom:28px;">Enter your admin password to continue</div>
+      <input class="form-input" type="password" id="admin-pass-input" placeholder="Admin password" style="text-align:center;font-size:16px;margin-bottom:14px;">
+      <button class="btn btn-primary w-full" onclick="unlockAdmin()" style="justify-content:center;padding:12px;">
+        Sign In to Admin Panel
+      </button>
+      <div style="font-size:12px;color:var(--text3);margin-top:12px;">Default password: <span class="tag">admin123</span></div>
+      <div id="lock-err" style="color:var(--red);font-size:13px;margin-top:8px;min-height:18px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+const ADMIN_PASS_KEY='cn_admin_pass';
+const USERS_KEY='cn_users';
+const MASTER_URL_KEY='cn_master_url';
+const CONFIG_SHEET_KEY='cn_config_sheet_url';
+const LOG_KEY='cn_sync_log';
+
+const COLORS=['#3B82F6','#10B981','#F59E0B','#8B5CF6','#EF4444','#06B6D4','#EC4899','#84CC16','#F97316','#6366F1'];
+
+let editingUserId=null, deleteUserId=null;
+let selectedColor=COLORS[0];
+let logLines=[];
+
+// ════════════════════════════════════════════════════════════════
+// STORAGE HELPERS
+// ════════════════════════════════════════════════════════════════
+const LS={
+  get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  raw:(k)=>localStorage.getItem(k)||'',
+  setRaw:(k,v)=>localStorage.setItem(k,v),
+};
+
+function getUsers(){return LS.get(USERS_KEY,[]);}
+function setUsers(u){LS.set(USERS_KEY,u);refreshBadges();}
+function getConfigURL(){return LS.raw(CONFIG_SHEET_KEY);}
+function getMasterURL(){return LS.raw(MASTER_URL_KEY);}
+
+// ════════════════════════════════════════════════════════════════
+// ADMIN AUTH
+// ════════════════════════════════════════════════════════════════
+function unlockAdmin(){
+  const pass=document.getElementById('admin-pass-input').value;
+  const stored=LS.raw(ADMIN_PASS_KEY)||'admin123';
+  if(pass===stored){
+    closeModal('modal-lock');initApp();
+  }else{
+    document.getElementById('lock-err').textContent='Wrong password. Try again.';
+    document.getElementById('admin-pass-input').value='';
+  }
+}
+function lockAdmin(){
+  document.getElementById('admin-pass-input').value='';
+  document.getElementById('modal-lock').classList.add('open');
+}
+document.getElementById('admin-pass-input').addEventListener('keydown',e=>{if(e.key==='Enter')unlockAdmin();});
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+function initApp(){
+  // Seed default users if none exist
+  if(getUsers().length===0){
+    setUsers([
+      {id:'admin',name:'Admin',pass:'1234',color:'#3B82F6',role:'admin',isAdmin:true,sheetURL:'',created:new Date().toISOString()},
+      {id:'ravi01',name:'Ravi Kumar',pass:'1234',color:'#10B981',role:'partner',sheetURL:'',created:new Date().toISOString()},
+      {id:'priya01',name:'Priya Shah',pass:'1234',color:'#F59E0B',role:'partner',sheetURL:'',created:new Date().toISOString()},
+      {id:'amit01',name:'Amit Dey',pass:'1234',color:'#8B5CF6',role:'partner',sheetURL:'',created:new Date().toISOString()},
+    ]);
+  }
+  refreshBadges();
+  showPage('dashboard');
+}
+
+function refreshBadges(){
+  const u=getUsers();
+  document.getElementById('nb-users').textContent=u.length;
+  document.getElementById('nb-sheets').textContent=u.filter(x=>x.sheetURL).length;
+}
+
+// ════════════════════════════════════════════════════════════════
+// PAGES
+// ════════════════════════════════════════════════════════════════
+function showPage(page){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navMap={dashboard:0,users:1,sheets:2,config:3,sync:4};
+  document.querySelectorAll('.nav-item')[navMap[page]]?.classList.add('active');
+  const mc=document.getElementById('main-content');
+  mc.scrollTop=0;
+  const pages={
+    dashboard:renderDashboard,
+    users:renderUsers,
+    sheets:renderSheets,
+    config:renderConfig,
+    sync:renderSync,
+  };
+  if(pages[page])pages[page]();
+}
+
+// ═══ DASHBOARD ═══
+function renderDashboard(){
+  const users=getUsers();
+  const total=users.length;
+  const withSheet=users.filter(u=>u.sheetURL).length;
+  const admins=users.filter(u=>u.isAdmin).length;
+  const partners=users.filter(u=>!u.isAdmin).length;
+  const configURL=getConfigURL();
+
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">CredNest CRM — Admin overview</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="sync-chip ${configURL?'live':'pending'}">
+          <span class="${configURL?'pulse':''}">●</span>
+          ${configURL?'Config Sheet Connected':'Config Sheet Not Set'}
+        </div>
+        <button class="btn btn-primary" onclick="pushConfigToSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10"/></svg>
+          Sync Config Now
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="stat-val">${total}</div><div class="stat-lbl">Total Users</div></div>
+      <div class="stat-card green"><div class="stat-val">${withSheet}</div><div class="stat-lbl">Sheets Connected</div></div>
+      <div class="stat-card orange"><div class="stat-val">${partners}</div><div class="stat-lbl">Partners</div></div>
+      <div class="stat-card purple"><div class="stat-val">${admins}</div><div class="stat-lbl">Admins</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Quick Actions</div>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-primary w-full" style="justify-content:center;padding:12px;" onclick="showPage('users');setTimeout(openAddUser,100)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New User
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:center;padding:12px;" onclick="pushConfigToSheet()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Push Config to All Apps
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:center;padding:12px;" onclick="showPage('config')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12H0M22 12h2"/></svg>
+            App Configuration
+          </button>
+          <button class="btn btn-ghost w-full" style="justify-content:center;padding:12px;" onclick="exportConfig()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Config JSON
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Users at a Glance</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr><th>User</th><th>ID</th><th>Sheet</th></tr></thead>
+            <tbody>
+              ${users.map(u=>`<tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <div style="width:28px;height:28px;border-radius:50%;background:${u.color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">${ini(u.name)}</div>
+                    <span style="font-weight:500;">${u.name}</span>
+                  </div>
+                </td>
+                <td><span class="tag">${u.id}</span></td>
+                <td>${u.sheetURL?`<span class="badge badge-green">● Connected</span>`:`<span class="badge badge-gray">Not set</span>`}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">How It Works</div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+          ${[
+            ['1','Add Users','Create users with their User ID, password, and avatar color.','#3B82F6'],
+            ['2','Connect Sheets','Assign a Google Sheet URL to each user for their leads data.','#10B981'],
+            ['3','Set Config Sheet','Add a master config sheet URL so the app can fetch user config automatically.','#F59E0B'],
+            ['4','Push Config','Click "Sync Config Now" — all changes go live in the app instantly.','#8B5CF6'],
+          ].map(([n,t,s,c])=>`
+            <div style="background:var(--bg3);border-radius:10px;padding:16px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:${c}22;color:${c};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px;">${n}</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:5px;">${t}</div>
+              <div style="font-size:13px;color:var(--text3);line-height:1.6;">${s}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══ USERS ═══
+function renderUsers(){
+  const users=getUsers();
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="page-title">Users</div>
+        <div class="page-sub">Manage who can access the CRM app</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddUser()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add User
+      </button>
+    </div>
+  </div>
+  <div class="page-body">
+    ${users.length===0?`<div class="empty-state"><div class="ico">👥</div><p>No users yet. Click Add User to get started.</p></div>`:`
+    <div class="user-grid" id="user-grid">
+      ${users.map(u=>userCard(u)).join('')}
+    </div>`}
+    <div style="margin-top:20px;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:10px;">📋 After making changes, push the config so all apps reflect the update immediately.</div>
+      <button class="btn btn-primary" onclick="pushConfigToSheet()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10"/></svg>
+        Push Config to All Apps
+      </button>
+    </div>
+  </div>`;
+}
+
+function userCard(u){
+  return`<div class="user-card" id="uc-${u.id}">
+    <div class="user-card-top">
+      <div class="uav" style="background:${u.color}">${ini(u.name)}</div>
+      <div>
+        <div class="uname">${u.name}</div>
+        <div class="urole">${u.isAdmin?'👑 Admin':'Partner'}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-icon" onclick="openEditUser('${u.id}')" title="Edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn btn-danger btn-icon" onclick="openDeleteUser('${u.id}')" title="Delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="user-card-info">
+      <div class="uinfo-row"><span class="uinfo-lbl">User ID</span><span class="uinfo-val mono">${u.id}</span></div>
+      <div class="uinfo-row"><span class="uinfo-lbl">Password</span><span class="uinfo-val mono">${u.pass}</span></div>
+      <div class="uinfo-row"><span class="uinfo-lbl">Sheet</span><span class="uinfo-val">${u.sheetURL?'<span style="color:var(--green);">● Connected</span>':'<span style="color:var(--text3);">Not connected</span>'}</span></div>
+    </div>
+    <div class="user-card-actions">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="openEditUser('${u.id}')">Edit</button>
+      <button class="btn ${u.sheetURL?'btn-success':'btn-ghost'}" style="flex:1;justify-content:center;" onclick="openSheetModal('${u.id}')">
+        ${u.sheetURL?'View Sheet':'Connect Sheet'}
+      </button>
+    </div>
+  </div>`;
+}
+
+// ═══ SHEETS ═══
+function renderSheets(){
+  const users=getUsers();
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header">
+    <div class="page-title">Google Sheets</div>
+    <div class="page-sub">Connect and manage Google Sheet URLs for each user</div>
+  </div>
+  <div class="page-body">
+    <div class="card mb-6">
+      <div class="card-hdr"><div class="card-title">How to Get a Sheet URL</div></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          ${[
+            ['1. Create Sheet','Go to sheets.google.com → New Spreadsheet → rename tab to <strong>Leads</strong>'],
+            ['2. Add Headers','Row 1 headers: id, name, phone, email, city, ltype, amount, cibil, income, emi, emp, stage, prio, src, notes, docs, act, created, updated'],
+            ['3. Apps Script','Extensions → Apps Script → paste the script → Save'],
+            ['4. Deploy','Deploy → New Deployment → Web App → Anyone → Copy URL → paste here'],
+          ].map(([t,d])=>`<div style="background:var(--bg3);border-radius:9px;padding:14px;"><div style="font-size:13px;font-weight:600;margin-bottom:6px;">${t}</div><div style="font-size:12px;color:var(--text3);line-height:1.7;">${d}</div></div>`).join('')}
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;">Apps Script Code (paste this for each user's sheet):</div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:14px;font-family:var(--mono);font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.8;max-height:200px;overflow-y:auto;">${getAppsScriptCode()}</div>
+          <button class="btn btn-ghost" style="margin-top:10px;" onclick="copyScript()">Copy Script</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">User Sheet Connections</div>
+        <button class="btn btn-primary" onclick="testAllSheets()">Test All Connections</button>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>User ID</th>
+            <th>Sheet URL</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${users.map(u=>`<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:32px;height:32px;border-radius:50%;background:${u.color};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;">${ini(u.name)}</div>
+                <div>
+                  <div style="font-weight:600;">${u.name}</div>
+                  <div style="font-size:12px;color:var(--text3);">${u.isAdmin?'Admin':'Partner'}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="tag">${u.id}</span></td>
+            <td style="max-width:240px;">
+              ${u.sheetURL?`<span class="mono" style="font-size:11px;color:var(--text2);">${u.sheetURL.slice(0,50)}…</span>`:`<span style="color:var(--text3);">Not set</span>`}
+            </td>
+            <td>
+              <span id="sheet-status-${u.id}">
+                ${u.sheetURL?`<span class="badge badge-green">Connected</span>`:`<span class="badge badge-gray">Not set</span>`}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-ghost" onclick="openSheetModal('${u.id}')">
+                  ${u.sheetURL?'Edit':'Connect'}
+                </button>
+                ${u.sheetURL?`<button class="btn btn-ghost" onclick="testSheet('${u.id}')">Test</button>`:''}
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ═══ CONFIG ═══
+function renderConfig(){
+  const configURL=getConfigURL();
+  const masterURL=getMasterURL();
+  const adminPass=localStorage.getItem(ADMIN_PASS_KEY)||'admin123';
+
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header">
+    <div class="page-title">App Configuration</div>
+    <div class="page-sub">Global settings that control how the mobile CRM app behaves</div>
+  </div>
+  <div class="page-body">
+    <div class="card mb-6">
+      <div class="card-hdr"><div class="card-title">🔑 Master Config Sheet</div></div>
+      <div class="card-body">
+        <p style="color:var(--text2);font-size:14px;line-height:1.7;margin-bottom:16px;">
+          This is the most important setting. The mobile app fetches user credentials and sheet URLs from this master config sheet every time it loads. When you add/edit users here and click <strong style="color:var(--text);">Push Config</strong>, it writes to this sheet — and every user's app updates automatically.
+        </p>
+        <div class="form-row">
+          <label class="form-label">Master Config Sheet URL (Apps Script)</label>
+          <input class="form-input mono" id="cfg-master-url" value="${configURL||''}" placeholder="https://script.google.com/macros/s/…/exec">
+          <div class="form-hint">Create a separate Google Sheet named "Config", run the config script in it, deploy as Web App, paste the URL here.</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveConfigURL()">Save Config URL</button>
+          <button class="btn btn-ghost" onclick="testConfigSheet()">Test Connection</button>
+          <button class="btn btn-success" onclick="pushConfigToSheet()">Push All Users to Config Sheet</button>
+        </div>
+
+        <div class="divider"></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;">Config Sheet — Apps Script Code:</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:14px;font-family:var(--mono);font-size:12px;color:var(--text2);white-space:pre-wrap;line-height:1.8;max-height:220px;overflow-y:auto;">${getConfigScriptCode()}</div>
+        <button class="btn btn-ghost" style="margin-top:10px;" onclick="copyConfigScript()">Copy Config Script</button>
+      </div>
+    </div>
+
+    <div class="card mb-6">
+      <div class="card-hdr"><div class="card-title">🔒 Admin Panel Password</div></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label class="form-label">Current Admin Password</label>
+          <input class="form-input" id="cfg-admin-pass" type="text" value="${adminPass}">
+        </div>
+        <button class="btn btn-primary" onclick="saveAdminPass()" style="margin-top:8px;">Update Admin Password</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">📱 Connect App to Config Sheet</div></div>
+      <div class="card-body">
+        <p style="color:var(--text2);font-size:14px;line-height:1.7;margin-bottom:14px;">
+          When you first open the <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;">crednest-app.html</code> on a new device, the app needs to know where to find the config. You can either:
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="background:var(--bg3);border-radius:10px;padding:16px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Option A — Auto (Recommended)</div>
+            <div style="font-size:13px;color:var(--text3);line-height:1.7;">Open the app → it will ask for a Config Sheet URL on first launch. Paste the URL below and tap Connect.</div>
+            <div style="margin-top:12px;font-size:13px;font-weight:600;color:var(--text2);">Your Config URL:</div>
+            <div style="font-family:var(--mono);font-size:11px;background:var(--bg);border-radius:7px;padding:8px;margin-top:6px;word-break:break-all;color:var(--blue);">${configURL||'(Not set yet)'}</div>
+            ${configURL?`<button class="btn btn-ghost" style="margin-top:10px;width:100%;justify-content:center;" onclick="copyURL('${configURL}')">Copy URL</button>`:''}
+          </div>
+          <div style="background:var(--bg3);border-radius:10px;padding:16px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Option B — Export Config</div>
+            <div style="font-size:13px;color:var(--text3);line-height:1.7;">Download a config JSON file and share with the app. The app can import it directly.</div>
+            <button class="btn btn-ghost" style="margin-top:12px;width:100%;justify-content:center;" onclick="exportConfig()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Config JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══ SYNC LOGS ═══
+function renderSync(){
+  const logs=LS.get(LOG_KEY,[]);
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="page-title">Sync & Logs</div>
+        <div class="page-sub">Monitor config pushes and sheet connections</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" onclick="clearLogs()">Clear Logs</button>
+        <button class="btn btn-primary" onclick="pushConfigToSheet()">Push Config Now</button>
+      </div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="card mb-6">
+      <div class="card-hdr"><div class="card-title">Sync Activity Log</div></div>
+      <div class="card-body">
+        <div class="log-wrap" id="log-wrap">
+          ${logs.length===0?`<div class="log-line">No sync activity yet. Push config to see logs.</div>`:logs.slice().reverse().map(l=>`<div class="log-line ${l.type}"><span>${l.time}</span>${l.msg}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">Manual Operations</div></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <button class="btn btn-primary" style="justify-content:center;padding:14px;" onclick="pushConfigToSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10"/></svg>
+          Push Config to Sheet
+        </button>
+        <button class="btn btn-ghost" style="justify-content:center;padding:14px;" onclick="testConfigSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Test Config Sheet
+        </button>
+        <button class="btn btn-ghost" style="justify-content:center;padding:14px;" onclick="testAllSheets()">
+          Test All User Sheets
+        </button>
+        <button class="btn btn-ghost" style="justify-content:center;padding:14px;" onclick="exportConfig()">
+          Export Config JSON
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// USER CRUD
+// ════════════════════════════════════════════════════════════════
+function buildColorGrid(selected){
+  return COLORS.map(c=>`
+    <div class="color-dot ${c===selected?'sel':''}" style="background:${c}" data-color="${c}" onclick="pickColor('${c}',this)">
+      ${c===selected?`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}
+    </div>`).join('');
+}
+
+function pickColor(c,el){
+  selectedColor=c;
+  document.querySelectorAll('.color-dot').forEach(d=>{
+    const dc=d.dataset.color;
+    d.classList.toggle('sel',dc===c);
+    d.innerHTML=dc===c?`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:'';
+  });
+}
+
+function openAddUser(){
+  editingUserId=null;
+  selectedColor=COLORS[0];
+  document.getElementById('mu-title').textContent='Add User';
+  document.getElementById('mu-name').value='';
+  document.getElementById('mu-id').value='';
+  document.getElementById('mu-pass').value='1234';
+  document.getElementById('mu-role').value='partner';
+  document.getElementById('mu-sheet').value='';
+  document.getElementById('color-grid').innerHTML=buildColorGrid(COLORS[0]);
+  document.getElementById('mu-sheet-test-row').style.display='none';
+  document.getElementById('mu-id').readOnly=false;
+  openModal('modal-user');
+}
+
+function openEditUser(id){
+  const users=getUsers();
+  const u=users.find(x=>x.id===id);if(!u)return;
+  editingUserId=id;
+  selectedColor=u.color||COLORS[0];
+  document.getElementById('mu-title').textContent='Edit User';
+  document.getElementById('mu-name').value=u.name||'';
+  document.getElementById('mu-id').value=u.id;
+  document.getElementById('mu-pass').value=u.pass||'';
+  document.getElementById('mu-role').value=u.isAdmin?'admin':'partner';
+  document.getElementById('mu-sheet').value=u.sheetURL||'';
+  document.getElementById('color-grid').innerHTML=buildColorGrid(selectedColor);
+  document.getElementById('mu-sheet-test-row').style.display=u.sheetURL?'block':'none';
+  document.getElementById('mu-id').readOnly=true;
+  openModal('modal-user');
+}
+
+document.getElementById('mu-sheet').addEventListener('input',function(){
+  document.getElementById('mu-sheet-test-row').style.display=this.value.trim()?'block':'none';
+});
+
+function saveUser(){
+  const name=document.getElementById('mu-name').value.trim();
+  const id=document.getElementById('mu-id').value.trim().toLowerCase().replace(/\s/g,'');
+  const pass=document.getElementById('mu-pass').value.trim();
+  const role=document.getElementById('mu-role').value;
+  const sheet=document.getElementById('mu-sheet').value.trim();
+  if(!name||!id||!pass){showToast('Name, User ID and Password are required','err');return;}
+  let users=getUsers();
+  if(!editingUserId){
+    // Check duplicate
+    if(users.find(u=>u.id===id)){showToast('User ID already exists. Choose a different one.','err');return;}
+    users.push({id,name,pass,color:selectedColor,role,isAdmin:role==='admin',sheetURL:sheet,created:new Date().toISOString()});
+    addLog('ok',`User "${name}" (${id}) added`);
+    showToast(`User ${name} added!`,'ok');
+  }else{
+    users=users.map(u=>u.id===editingUserId?{...u,name,pass,color:selectedColor,role,isAdmin:role==='admin',sheetURL:sheet}:u);
+    addLog('ok',`User "${name}" (${id}) updated`);
+    showToast(`User ${name} updated!`,'ok');
+  }
+  setUsers(users);
+  closeModal('modal-user');
+  // Refresh current page
+  const activePage=document.querySelector('.nav-item.active');
+  if(activePage){
+    const pages=['dashboard','users','sheets','config','sync'];
+    const idx=[...document.querySelectorAll('.nav-item')].indexOf(activePage);
+    if(idx>=0)showPage(pages[idx]);
+  }
+}
+
+function openDeleteUser(id){
+  const u=getUsers().find(x=>x.id===id);if(!u)return;
+  deleteUserId=id;
+  document.getElementById('del-name').textContent=u.name;
+  openModal('modal-del');
+}
+
+function confirmDelete(){
+  if(!deleteUserId)return;
+  let users=getUsers();
+  const u=users.find(x=>x.id===deleteUserId);
+  users=users.filter(x=>x.id!==deleteUserId);
+  setUsers(users);
+  addLog('info',`User "${u?.name}" (${deleteUserId}) deleted`);
+  showToast(`User deleted`,'info');
+  deleteUserId=null;
+  closeModal('modal-del');
+  showPage('users');
+}
+
+// ════════════════════════════════════════════════════════════════
+// SHEET MODAL
+// ════════════════════════════════════════════════════════════════
+let sheetModalUserId=null;
+function openSheetModal(uid){
+  sheetModalUserId=uid;
+  const u=getUsers().find(x=>x.id===uid);if(!u)return;
+  document.getElementById('ms-title').textContent=u.name+' — Sheet';
+  document.getElementById('ms-body').innerHTML=`
+    <div class="form-row">
+      <label class="form-label">Google Apps Script URL</label>
+      <input class="form-input mono" id="ms-url" value="${u.sheetURL||''}" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="form-hint">Deploy as Web App → Anyone → Copy URL</div>
+    </div>
+    <div id="ms-status" style="margin-top:10px;"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="testSheetInModal()">Test Connection</button>
+      ${u.sheetURL?`<a href="${u.sheetURL}" target="_blank" class="btn btn-ghost">Open Script</a>`:''}
+    </div>
+    <div class="divider"></div>
+    <div style="background:var(--bg3);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Sheet Header Row</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.8;">id &nbsp; name &nbsp; phone &nbsp; email &nbsp; city &nbsp; ltype &nbsp; amount &nbsp; cibil &nbsp; income &nbsp; emi &nbsp; emp &nbsp; stage &nbsp; prio &nbsp; src &nbsp; notes &nbsp; docs &nbsp; act &nbsp; created &nbsp; updated</div>
+    </div>`;
+  openModal('modal-sheet');
+}
+
+async function testSheetInModal(){
+  const url=document.getElementById('ms-url').value.trim();
+  if(!url){document.getElementById('ms-status').innerHTML=`<div class="sheet-status disconnected"><span class="dot"></span>Enter a URL first</div>`;return;}
+  document.getElementById('ms-status').innerHTML=`<div class="sheet-status"><span class="spin">⟳</span> Testing…</div>`;
+  try{
+    const r=await fetch(url+'?action=getLeads&t='+Date.now());
+    const d=await r.json();
+    if(d.leads!==undefined){
+      document.getElementById('ms-status').innerHTML=`<div class="sheet-status connected"><span class="dot"></span>Connected — ${d.leads.length} leads found</div>`;
+    }else{
+      document.getElementById('ms-status').innerHTML=`<div class="sheet-status" style="background:var(--orange-l);color:var(--orange);"><span class="dot"></span>Response OK but unexpected format: ${JSON.stringify(d).slice(0,80)}</div>`;
+    }
+  }catch(e){
+    document.getElementById('ms-status').innerHTML=`<div class="sheet-status" style="background:var(--red-l);color:var(--red);"><span class="dot"></span>Failed: ${e.message}</div>`;
+  }
+}
+
+async function testUserSheet(){
+  const url=document.getElementById('mu-sheet').value.trim();
+  if(!url){showToast('Enter a URL first','err');return;}
+  showToast('Testing…','info');
+  try{
+    const r=await fetch(url+'?action=getLeads&t='+Date.now());
+    const d=await r.json();
+    if(d.leads!==undefined)showToast('✅ Connected! '+d.leads.length+' leads','ok');
+    else showToast('⚠️ Connected but unexpected response','info');
+  }catch(e){showToast('❌ Failed: '+e.message,'err');}
+}
+
+function saveSheetFromModal(){
+  const url=document.getElementById('ms-url').value.trim();
+  if(!sheetModalUserId)return;
+  let users=getUsers();
+  users=users.map(u=>u.id===sheetModalUserId?{...u,sheetURL:url}:u);
+  setUsers(users);
+  addLog('ok',`Sheet URL ${url?'saved':'cleared'} for user ${sheetModalUserId}`);
+  showToast('Sheet saved! Push config to sync.','ok');
+  closeModal('modal-sheet');
+  showPage('sheets');
+}
+
+// ════════════════════════════════════════════════════════════════
+// CONFIG SHEET SYNC
+// ════════════════════════════════════════════════════════════════
+function saveConfigURL(){
+  const url=document.getElementById('cfg-master-url').value.trim();
+  LS.setRaw(CONFIG_SHEET_KEY,url);
+  LS.setRaw(MASTER_URL_KEY,url); // app reads this key
+  addLog('ok','Config sheet URL saved: '+url.slice(0,60));
+  showToast('Config URL saved!','ok');
+}
+
+function saveAdminPass(){
+  const p=document.getElementById('cfg-admin-pass').value.trim();
+  if(!p){showToast('Password cannot be empty','err');return;}
+  LS.setRaw(ADMIN_PASS_KEY,p);
+  showToast('Admin password updated!','ok');
+}
+
+async function pushConfigToSheet(){
+  const configURL=getConfigURL();
+  if(!configURL){
+    showToast('Set a Config Sheet URL first (Config page)','err');
+    showPage('config');return;
+  }
+  const users=getUsers();
+  addLog('info','Pushing config to sheet…');
+  showToast('Pushing config…','info');
+  try{
+    const r=await fetch(configURL,{
+      method:'POST',
+      body:JSON.stringify({action:'saveConfig',users}),
+    });
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(d.error)throw new Error(d.error);
+    addLog('ok',`Config pushed — ${users.length} users synced to sheet`);
+    showToast(`✅ Config pushed! ${users.length} users synced.`,'ok');
+  }catch(e){
+    addLog('err','Push failed: '+e.message);
+    showToast('Push failed: '+e.message,'err');
+  }
+}
+
+async function testConfigSheet(){
+  const url=getConfigURL();
+  if(!url){showToast('No config sheet URL set','err');return;}
+  showToast('Testing config sheet…','info');
+  try{
+    const r=await fetch(url+'?action=getConfig&t='+Date.now());
+    const d=await r.json();
+    if(d.users)showToast('✅ Config sheet works! '+d.users.length+' users','ok');
+    else showToast('⚠️ Response: '+JSON.stringify(d).slice(0,60),'info');
+  }catch(e){showToast('❌ '+e.message,'err');}
+}
+
+async function testSheet(uid){
+  const u=getUsers().find(x=>x.id===uid);if(!u?.sheetURL)return;
+  const el=document.getElementById('sheet-status-'+uid);
+  if(el)el.innerHTML=`<span class="badge badge-gray"><span class="spin">⟳</span> Testing…</span>`;
+  try{
+    const r=await fetch(u.sheetURL+'?action=getLeads&t='+Date.now());
+    const d=await r.json();
+    if(d.leads!==undefined){
+      if(el)el.innerHTML=`<span class="badge badge-green">✅ ${d.leads.length} leads</span>`;
+      addLog('ok',`Sheet test OK for ${u.name}: ${d.leads.length} leads`);
+    }else{
+      if(el)el.innerHTML=`<span class="badge badge-orange">⚠️ Unexpected</span>`;
+      addLog('err',`Sheet test for ${u.name}: unexpected response`);
+    }
+  }catch(e){
+    if(el)el.innerHTML=`<span class="badge badge-red">❌ Failed</span>`;
+    addLog('err',`Sheet test failed for ${u.name}: ${e.message}`);
+  }
+}
+
+async function testAllSheets(){
+  const users=getUsers().filter(u=>u.sheetURL);
+  if(users.length===0){showToast('No sheets connected yet','info');return;}
+  showToast('Testing all sheets…','info');
+  for(const u of users)await testSheet(u.id);
+  showToast('All tests done — check Sync logs','ok');
+}
+
+// ════════════════════════════════════════════════════════════════
+// EXPORT / COPY
+// ════════════════════════════════════════════════════════════════
+function exportConfig(){
+  const users=getUsers();
+  const config={users,configURL:getConfigURL(),exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(config,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='crednest-config.json';a.click();
+  addLog('info','Config exported as JSON');
+  showToast('Config exported!','ok');
+}
+
+function copyURL(url){
+  navigator.clipboard?.writeText(url).then(()=>showToast('URL copied!','ok')).catch(()=>showToast('Select and copy manually','info'));
+}
+
+function copyScript(){
+  navigator.clipboard?.writeText(getAppsScriptCode()).then(()=>showToast('Script copied!','ok')).catch(()=>showToast('Copy manually','info'));
+}
+
+function copyConfigScript(){
+  navigator.clipboard?.writeText(getConfigScriptCode()).then(()=>showToast('Config script copied!','ok')).catch(()=>showToast('Copy manually','info'));
+}
+
+function getAppsScriptCode(){
+  return `const SHEET_NAME = "Leads";
+function doGet(e) {
+  const a = e.parameter.action;
+  if (a === "getLeads") return getLeads();
+  if (a === "ping") return r({ status: "ok" });
+  return r({ error: "Unknown" });
+}
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.action === "saveLeads") return saveLeads(d.leads);
+  return r({ error: "Unknown" });
+}
+function getLeads() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const rows = s.getDataRange().getValues();
+  const h = rows[0];
+  const leads = rows.slice(1).filter(row => row[0]).map(row => {
+    const o = {}; h.forEach((k, i) => o[k] = row[i]);
+    try { o.docs = o.docs ? JSON.parse(o.docs) : {}; } catch(e) { o.docs = {}; }
+    try { o.act = o.act ? JSON.parse(o.act) : []; } catch(e) { o.act = []; }
+    return o;
+  });
+  return r({ leads });
+}
+function saveLeads(leads) {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const h = s.getRange(1,1,1,s.getLastColumn()).getValues()[0];
+  if (s.getLastRow() > 1) s.getRange(2,1,s.getLastRow()-1,h.length).clearContent();
+  if (leads.length > 0) {
+    const rows = leads.map(l => h.map(k => {
+      if (k==="docs") return JSON.stringify(l.docs||{});
+      if (k==="act") return JSON.stringify(l.act||[]);
+      return l[k] !== undefined ? l[k] : "";
+    }));
+    s.getRange(2,1,rows.length,h.length).setValues(rows);
+  }
+  return r({ success: true });
+}
+function r(d) {
+  return ContentService.createTextOutput(JSON.stringify(d))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+}
+
+function getConfigScriptCode(){
+  return `// Config Sheet — Apps Script
+// Sheet tab name: "Config"  |  Columns: key | value
+// Add one row: key = "users_json"
+
+function doGet(e) {
+  const a = e.parameter.action;
+  if (a === "getConfig") return getConfig();
+  if (a === "ping") return r({ status: "ok" });
+  return r({ error: "Unknown action" });
+}
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.action === "saveConfig") return saveConfig(d.users);
+  return r({ error: "Unknown" });
+}
+function getConfig() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Config");
+  const rows = s.getDataRange().getValues();
+  for (const row of rows) {
+    if (row[0] === "users_json") {
+      try {
+        const users = JSON.parse(row[1]);
+        return r({ users });
+      } catch(e) { return r({ error: "Parse error" }); }
+    }
+  }
+  return r({ users: [] });
+}
+function saveConfig(users) {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Config");
+  const rows = s.getDataRange().getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i][0] === "users_json") {
+      s.getRange(i+1, 2).setValue(JSON.stringify(users));
+      return r({ success: true });
+    }
+  }
+  // Not found — add new row
+  s.appendRow(["users_json", JSON.stringify(users)]);
+  return r({ success: true });
+}
+function r(d) {
+  return ContentService.createTextOutput(JSON.stringify(d))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// LOGS
+// ════════════════════════════════════════════════════════════════
+function addLog(type,msg){
+  const logs=LS.get(LOG_KEY,[]);
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  logs.push({type,msg,time:now});
+  if(logs.length>200)logs.splice(0,logs.length-200);
+  LS.set(LOG_KEY,logs);
+  // Update live if on sync page
+  const lw=document.getElementById('log-wrap');
+  if(lw){
+    const div=document.createElement('div');
+    div.className='log-line '+type;
+    div.innerHTML=`<span>${now}</span>${msg}`;
+    lw.insertBefore(div,lw.firstChild);
+  }
+}
+
+function clearLogs(){
+  LS.set(LOG_KEY,[]);
+  const lw=document.getElementById('log-wrap');
+  if(lw)lw.innerHTML='<div class="log-line">Logs cleared.</div>';
+}
+
+// ════════════════════════════════════════════════════════════════
+// MODAL HELPERS
+// ════════════════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg&&bg.id!=='modal-lock')closeModal(bg.id);});
+});
+
+// ════════════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════════════
+function showToast(msg,type='info'){
+  const wrap=document.getElementById('toast-wrap');
+  const div=document.createElement('div');
+  div.className='toast '+type;
+  const icons={ok:'✅',err:'❌',info:'ℹ️'};
+  div.innerHTML=`<span>${icons[type]||'•'}</span><span>${msg}</span>`;
+  wrap.appendChild(div);
+  setTimeout(()=>div.remove(),3500);
+}
+
+// ════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════
+function ini(n){return(n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+</script>
+</body>
+</html>`;
